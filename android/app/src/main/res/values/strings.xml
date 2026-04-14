@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">geojobs</string>
+    <string name="title_activity_main">geojobs</string>
+    <string name="package_name">com.geojobs.app</string>
+    <string name="custom_url_scheme">com.geojobs.app</string>
+</resources>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GeoJobs</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+
+<div class="topbar">
+    <input id="search" placeholder="Search jobs...">
+    <button onclick="updateJobs()">Refresh</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+const map = L.map('map').setView([-1.2921, 36.8219], 13);
+
+L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; Stadia Maps'
+}).addTo(map);
+
+function loadJobs() {
+    fetch('/jobs')
+    .then(res => res.json())
+    .then(data => {
+        data.forEach(job => {
+            L.marker([job.lat, job.lng])
+            .addTo(map)
+            .bindPopup(`
+                <h3>${job.title}</h3>
+                <p>${job.company}</p>
+                <b>${job.salary}</b>
+            `);
+        });
+    });
+}
+
+function updateJobs() {
+    fetch('/update-jobs').then(() => {
+        location.reload();
+    });
+}
+
+loadJobs();
+</script>
+
+</body>
+</html>

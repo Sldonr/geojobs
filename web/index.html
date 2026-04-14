@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>GeoJobs</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<div id="app">
+    <h2>Loading GeoJobs...</h2>
+</div>
+
+<script>
+fetch("http://127.0.0.1:8000/jobs")
+.then(r => r.json())
+.then(data => {
+    document.getElementById("app").innerHTML =
+        "<h2>GeoJobs Ready</h2><p>" + data.length + " jobs loaded</p>";
+});
+</script>
+
+</body>
+</html>

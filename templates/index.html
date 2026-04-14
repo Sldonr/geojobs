@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GeoJobs</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+        }
+
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+
+        .topbar {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            width: 180px;
+        }
+
+        button {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <input id="search" placeholder="Search jobs..." />
+    <button onclick="filterJobs()">Search</button>
+    <button onclick="resetMap()">Reset</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+let map = L.map('map').setView([-1.2864, 36.8172], 12);
+
+L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+let allJobs = [];
+let markers = [];
+
+// load jobs
+fetch("/jobs")
+.then(r => r.json())
+.then(data => {
+    allJobs = data;
+    renderJobs(allJobs);
+});
+
+function renderJobs(jobs) {
+    clearMarkers();
+
+    jobs.forEach(job => {
+        if (!job.lat || !job.lng) return;
+
+        let marker = L.marker([job.lat, job.lng])
+        .addTo(map)
+        .bindPopup(
+            "<b>" + job.title + "</b><br>" +
+            job.company + "<br>" +
+            job.salary
+        );
+
+        markers.push(marker);
+    });
+}
+
+function clearMarkers() {
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+}
+
+function filterJobs() {
+    let q = document.getElementById("search").value.toLowerCase();
+
+    let filtered = allJobs.filter(job =>
+        job.title.toLowerCase().includes(q) ||
+        job.company.toLowerCase().includes(q)
+    );
+
+    renderJobs(filtered);
+}
+
+function resetMap() {
+    document.getElementById("search").value = "";
+    renderJobs(allJobs);
+}
+
+</script>
+
+</body>
+</html>
